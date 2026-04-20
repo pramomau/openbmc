@@ -42,10 +42,11 @@ class CHASSISEepromTest(EepromV5Test, unittest.TestCase):
     """
 
     def test_x86_mac(self):
+        # Chassis EEPROM contains BMC MAC and Switch ASIC MAC only — no X86 CPU MAC field.
         self.skipTest("x86 mac is not present in Chassis Eeprom")
 
-    def test_version(self):
-        self.skipTest("Version attribute is not present in Chassis Eeprom")
+    # test_version is NOT overridden: base EepromV5Test.test_version() checks for
+    # 'Version:' which IS present ('Version: 5') in chassis_eeprom output.
 
 class SCMEepromTest(EepromV5Test, unittest.TestCase):
     """
@@ -66,11 +67,12 @@ class SCMEepromTest(EepromV5Test, unittest.TestCase):
     need to ignore BMC and ASIC switch.
     """
 
+    # SCM EEPROM contains X86 CPU MAC only — no BMC MAC or Switch ASIC MAC fields.
     def test_bmc_mac(self):
         self.skipTest("BMC mac is not present in SCM Eeprom")
 
     def test_switch_asic_mac(self):
         self.skipTest("ASIC switch mac is not present in SCM Eeprom")
 
-    def test_version(self):
-        self.skipTest("Version attribute is not present in SCM Eeprom")
+    # test_version is NOT overridden: base EepromV5Test.test_version() checks for
+    # 'Version:' which IS present ('Version: 5') in scm_eeprom output.

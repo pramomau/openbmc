@@ -48,17 +48,20 @@ class RestEndpointTest(FbossRestEndpointTest, unittest.TestCase):
             + self.FRUID_ATTRIBUTES_V5_SWITCH_ASIC
         )
 
-    @unittest.skip("not available")
+    @unittest.skip("not available: /api/sys/firmware_info/all returns 404 on morgan800cc BMC")
     # "/api/sys/firmware_info/all"
     def test_endpoint_api_sys_firmware_info_all(self):
         pass
 
-    @unittest.skip("not available")
     # "/api/sys/sensors"
     def set_endpoint_sensors_attributes(self):
-        pass
+        # Sensors available on morgan800cc: CPU package temp and DIMM temps
+        self.endpoint_sensors_attrb = [
+            "peci_cputemp",
+            "peci_dimmtemp",
+        ]
 
-    @unittest.skip("not available")
     # "/api/sys/server"
     def set_endpoint_server_attributes(self):
-        pass
+        # morgan800cc server endpoint returns BIC_ok and status
+        self.endpoint_server_attrb = ["status", "BIC_ok"]

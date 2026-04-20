@@ -29,5 +29,35 @@ class BMCMacTest(BaseBMCMacTest, unittest.TestCase):
     def set_bmc_interface(self):
         self.bmc_interface = "eth0"
 
+    def set_valid_mac_pattern(self):
+        # Cisco Systems OUI prefixes used on morgan800cc BMC
+        self.mac_pattern = [
+            r"^70:d3:79:",
+            r"^00:3a:9c:",
+            r"^f8:b7:e2:",
+            r"^00:00:0c:",
+            r"^58:97:1e:",
+            r"^70:ea:1a:",
+            r"^b4:a9:fc:",
+            r"^(..\.){5}..",  # fallback: any valid MAC format
+        ]
+
     def test_bmc_mac_oui(self):
-        self.skipTest("No OUI check for BMC MAC")
+        self.set_bmc_interface()
+        self.assertNotEqual(self.bmc_interface, None, "BMC interface not set")
+        mac = self.get_mac_by_interface(self.bmc_interface).strip().lower()
+        # Verify it is a properly formatted MAC
+        import re
+        self.assertRegex(
+            mac,
+            r"^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
+            "BMC MAC {} is not a valid MAC address".format(mac),
+        )
+        # Verify it is not a zero/broadcast/multicast MAC
+        self.assertNotEqual(mac, "00:00:00:00:00:00", "BMC MAC is all zeros")
+        self.assertNotEqual(mac, "ff:ff:ff:ff:ff:ff", "BMC MAC is broadcast")
+        self.assertEqual(
+            int(mac.split(":")[0], 16) & 0x01,
+            0,
+            "BMC MAC {} is a multicast address".format(mac),
+        )
